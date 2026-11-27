@@ -1,36 +1,126 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    color-scheme: dark;
-  }
+/* Bind Tailwind dark: variant strictly to .theme-dark class (never OS prefers-color-scheme) */
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
 
-  body {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #0B0F19;
-    color: #F1F5F9;
-  }
+:root,
+html,
+body,
+#root {
+  background-color: #FFFFFF;
+  color: #1D1D1F;
+  color-scheme: only light;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s cubic-bezier(0.28, 0.11, 0.32, 1),
+    color 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+}
 
-  code, pre, .font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+html.theme-dark,
+html.theme-dark body,
+html.theme-dark #root {
+  background-color: #000000;
+  color: #F5F5F7;
+  color-scheme: dark;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@keyframes appleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* Custom sleek dark scrollbars for diff panes */
+@keyframes appleCrossfade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes appleModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.apple-fade-up {
+  opacity: 0;
+  animation: appleFadeUp 0.6s cubic-bezier(0.28, 0.11, 0.32, 1) forwards;
+}
+
+.apple-delay-1 {
+  animation-delay: 0.04s;
+}
+
+.apple-delay-2 {
+  animation-delay: 0.1s;
+}
+
+.apple-delay-3 {
+  animation-delay: 0.16s;
+}
+
+.apple-delay-4 {
+  animation-delay: 0.22s;
+}
+
+.apple-crossfade {
+  animation: appleCrossfade 0.24s cubic-bezier(0.28, 0.11, 0.32, 1) forwards;
+}
+
+.apple-modal-in {
+  animation: appleModalIn 0.28s cubic-bezier(0.28, 0.11, 0.32, 1) forwards;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0F19;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1F2937;
-  border-radius: 4px;
+  background: rgba(29, 29, 31, 0.16);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: rgba(29, 29, 31, 0.28);
+}
+
+html.theme-dark ::-webkit-scrollbar-thumb {
+  background: rgba(245, 245, 247, 0.2);
+}
+
+html.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 245, 247, 0.34);
 }

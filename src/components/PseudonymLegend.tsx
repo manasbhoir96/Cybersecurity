@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, KeyRound } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { PII_META, PseudonymEntry, RedactionMode } from '../types/pii';
 
 interface PseudonymLegendProps {
@@ -15,62 +15,56 @@ export function PseudonymLegend({ entries, mode }: PseudonymLegendProps) {
   }
 
   return (
-    <section className="overflow-hidden rounded-xl border border-[#1F2937] bg-[#111827]">
+    <section className="apple-fade-up rounded-[28px] bg-[#F5F5F7] p-6 ring-1 ring-black/[0.04] transition-colors duration-300 dark:bg-[#1C1C1E] dark:ring-white/10">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-slate-800/40 cursor-pointer"
+        className="flex w-full items-center justify-between text-left transition-all duration-200 cursor-pointer"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {isOpen ? (
-            <ChevronDown className="h-4 w-4 text-cyan-400" />
+            <ChevronDown className="h-4 w-4 text-[#86868B] dark:text-[#98989D]" />
           ) : (
-            <ChevronRight className="h-4 w-4 text-cyan-400" />
+            <ChevronRight className="h-4 w-4 text-[#86868B] dark:text-[#98989D]" />
           )}
-          <KeyRound className="h-4 w-4 text-cyan-400" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-            Pseudonym Mapping Legend
+          <span className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            Consistent ID Mapping
           </span>
-          <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 font-mono text-[11px] text-cyan-300">
-            {entries.length} unique entities
+          <span className="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium text-[#86868B] ring-1 ring-black/[0.05] dark:bg-[#141416] dark:text-[#98989D] dark:ring-white/10">
+            {entries.length} unique
           </span>
         </div>
-        <span className="text-[11px] text-slate-400">
-          Deterministic 1-to-1 Map (In-Memory Only)
+        <span className="text-xs text-[#86868B] dark:text-[#98989D]">
+          {isOpen ? 'Hide' : 'Show'}
         </span>
       </button>
 
       {isOpen && (
-        <div className="border-t border-[#1F2937] overflow-x-auto">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-black/[0.06] bg-[#FFFFFF] dark:border-white/10 dark:bg-[#141416]">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0B0F19] text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-black/[0.05] text-[11px] font-medium text-[#86868B] dark:border-white/10 dark:text-[#98989D]">
               <tr>
-                <th className="px-4 py-2 font-medium">Pseudonym Token</th>
-                <th className="px-4 py-2 font-medium">Category</th>
-                <th className="px-4 py-2 font-medium">Masked Preview</th>
-                <th className="px-4 py-2 font-medium text-right">Occurrences</th>
+                <th className="px-5 py-3">Original Value</th>
+                <th className="px-5 py-3 text-right">Consistent ID</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1F2937] font-mono">
+            <tbody className="divide-y divide-black/[0.05] font-mono dark:divide-white/10">
               {entries.map((entry) => {
                 const meta = PII_META[entry.type];
                 return (
-                  <tr key={entry.token} className="hover:bg-slate-800/30">
-                    <td className="px-4 py-2">
+                  <tr
+                    key={entry.token}
+                    className="transition-colors duration-200 hover:bg-[#F5F5F7]/60 dark:hover:bg-[#1C1C1E]"
+                  >
+                    <td className="px-5 py-3 text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {entry.normalizedValue}
+                    </td>
+                    <td className="px-5 py-3 text-right">
                       <span
-                        className={`inline-block rounded border px-1.5 py-0.5 font-semibold ${meta.badgeClass}`}
+                        className={`inline-block rounded-md px-2 py-0.5 font-medium ${meta.badgeClass}`}
                       >
                         {entry.token}
                       </span>
-                    </td>
-                    <td className="px-4 py-2 font-sans text-slate-300">
-                      {meta.label}
-                    </td>
-                    <td className="px-4 py-2 text-slate-400">
-                      {entry.maskedPreview}
-                    </td>
-                    <td className="px-4 py-2 text-right font-semibold text-slate-200">
-                      {entry.count}
                     </td>
                   </tr>
                 );

@@ -9,6 +9,7 @@ export type PiiType =
 export type RedactionMode = 'full' | 'partial' | 'pseudonym';
 
 export interface PiiSpan {
+  id: string;
   start: number;
   end: number;
   value: string;
@@ -16,8 +17,17 @@ export interface PiiSpan {
   validationLabel: string;
 }
 
+export interface RejectedSpan {
+  id: string;
+  start: number;
+  end: number;
+  value: string;
+  reason: string;
+}
+
 export interface DetectionResult {
   spans: PiiSpan[];
+  rejectedSpans: RejectedSpan[];
   luhnRejectedCount: number;
   countsByType: Record<PiiType, number>;
 }
@@ -33,6 +43,8 @@ export interface PseudonymEntry {
 export interface RedactedSegment {
   text: string;
   isRedacted: boolean;
+  isIgnored?: boolean;
+  spanId?: string;
   type?: PiiType;
   originalValue?: string;
   validationLabel?: string;
@@ -73,9 +85,11 @@ export const PII_META: Record<PiiType, PiiTypeMeta> = {
     shortLabel: 'Card',
     tokenPrefix: 'CARD',
     priority: 6,
-    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
-    highlightClass: 'bg-rose-500/20 text-rose-200 border-b-2 border-rose-400 hover:bg-rose-500/30',
-    dotClass: 'bg-rose-400',
+    badgeClass:
+      'bg-[#FFEBEA] text-[#B91C1C] ring-1 ring-inset ring-[#FF3B30]/25 dark:bg-[#361C1B] dark:text-[#FCA5A5] dark:ring-[#FF453A]/35',
+    highlightClass:
+      'bg-[#FFEBEA] text-[#B91C1C] ring-1 ring-inset ring-[#FF3B30]/25 hover:bg-[#FFD9D7] dark:bg-[#361C1B] dark:text-[#FCA5A5] dark:ring-[#FF453A]/35 dark:hover:bg-[#472322]',
+    dotClass: 'bg-[#FF3B30]',
   },
   AADHAAR: {
     type: 'AADHAAR',
@@ -83,9 +97,11 @@ export const PII_META: Record<PiiType, PiiTypeMeta> = {
     shortLabel: 'Aadhaar',
     tokenPrefix: 'AADHAAR',
     priority: 5,
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-    highlightClass: 'bg-amber-500/20 text-amber-200 border-b-2 border-amber-400 hover:bg-amber-500/30',
-    dotClass: 'bg-amber-400',
+    badgeClass:
+      'bg-[#FFF3E0] text-[#925400] ring-1 ring-inset ring-[#FF9500]/30 dark:bg-[#352815] dark:text-[#FCD34D] dark:ring-[#FF9F0A]/35',
+    highlightClass:
+      'bg-[#FFF3E0] text-[#925400] ring-1 ring-inset ring-[#FF9500]/30 hover:bg-[#FFE6BF] dark:bg-[#352815] dark:text-[#FCD34D] dark:ring-[#FF9F0A]/35 dark:hover:bg-[#46341B]',
+    dotClass: 'bg-[#FF9500]',
   },
   PAN: {
     type: 'PAN',
@@ -93,9 +109,11 @@ export const PII_META: Record<PiiType, PiiTypeMeta> = {
     shortLabel: 'PAN',
     tokenPrefix: 'PAN',
     priority: 4,
-    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/35',
-    highlightClass: 'bg-purple-500/20 text-purple-200 border-b-2 border-purple-400 hover:bg-purple-500/30',
-    dotClass: 'bg-purple-400',
+    badgeClass:
+      'bg-[#F6ECFC] text-[#7E22CE] ring-1 ring-inset ring-[#AF52DE]/25 dark:bg-[#2D1D38] dark:text-[#D8B4FE] dark:ring-[#BF5AF2]/35',
+    highlightClass:
+      'bg-[#F6ECFC] text-[#7E22CE] ring-1 ring-inset ring-[#AF52DE]/25 hover:bg-[#EDD9FA] dark:bg-[#2D1D38] dark:text-[#D8B4FE] dark:ring-[#BF5AF2]/35 dark:hover:bg-[#3B254A]',
+    dotClass: 'bg-[#AF52DE]',
   },
   EMAIL: {
     type: 'EMAIL',
@@ -103,9 +121,11 @@ export const PII_META: Record<PiiType, PiiTypeMeta> = {
     shortLabel: 'Email',
     tokenPrefix: 'EMAIL',
     priority: 3,
-    badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
-    highlightClass: 'bg-cyan-500/20 text-cyan-200 border-b-2 border-cyan-400 hover:bg-cyan-500/30',
-    dotClass: 'bg-cyan-400',
+    badgeClass:
+      'bg-[#E8F2FF] text-[#004FA3] ring-1 ring-inset ring-[#007AFF]/25 dark:bg-[#18293D] dark:text-[#70D7FF] dark:ring-[#0A84FF]/35',
+    highlightClass:
+      'bg-[#E8F2FF] text-[#004FA3] ring-1 ring-inset ring-[#007AFF]/25 hover:bg-[#D4E7FF] dark:bg-[#18293D] dark:text-[#70D7FF] dark:ring-[#0A84FF]/35 dark:hover:bg-[#1F3550]',
+    dotClass: 'bg-[#007AFF]',
   },
   IP: {
     type: 'IP',
@@ -113,9 +133,11 @@ export const PII_META: Record<PiiType, PiiTypeMeta> = {
     shortLabel: 'IP',
     tokenPrefix: 'IP',
     priority: 2,
-    badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
-    highlightClass: 'bg-indigo-500/20 text-indigo-200 border-b-2 border-indigo-400 hover:bg-indigo-500/30',
-    dotClass: 'bg-indigo-400',
+    badgeClass:
+      'bg-[#EEEEFB] text-[#3634A3] ring-1 ring-inset ring-[#5856D6]/25 dark:bg-[#23223D] dark:text-[#A5B4FC] dark:ring-[#5E5CE6]/35',
+    highlightClass:
+      'bg-[#EEEEFB] text-[#3634A3] ring-1 ring-inset ring-[#5856D6]/25 hover:bg-[#E0DFF8] dark:bg-[#23223D] dark:text-[#A5B4FC] dark:ring-[#5E5CE6]/35 dark:hover:bg-[#2E2C50]',
+    dotClass: 'bg-[#5856D6]',
   },
   PHONE: {
     type: 'PHONE',
@@ -123,9 +145,11 @@ export const PII_META: Record<PiiType, PiiTypeMeta> = {
     shortLabel: 'Phone',
     tokenPrefix: 'PHONE',
     priority: 1,
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-    highlightClass: 'bg-emerald-500/20 text-emerald-200 border-b-2 border-emerald-400 hover:bg-emerald-500/30',
-    dotClass: 'bg-emerald-400',
+    badgeClass:
+      'bg-[#EAF9EE] text-[#166D2F] ring-1 ring-inset ring-[#34C759]/30 dark:bg-[#162E1E] dark:text-[#6EE7B7] dark:ring-[#30D158]/35',
+    highlightClass:
+      'bg-[#EAF9EE] text-[#166D2F] ring-1 ring-inset ring-[#34C759]/30 hover:bg-[#D5F4DD] dark:bg-[#162E1E] dark:text-[#6EE7B7] dark:ring-[#30D158]/35 dark:hover:bg-[#1E3D28]',
+    dotClass: 'bg-[#34C759]',
   },
 };
 

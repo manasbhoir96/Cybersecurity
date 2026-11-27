@@ -73,13 +73,14 @@ function normalizeForPseudonym(value: string, type: PiiType): string {
 
 /**
  * Redacts detected non-overlapping spans in a single O(n) pass.
- * Never mutates indices or runs nested replacements.
+ * Respects category filters and per-span manual overrides (ignoredSpanIds).
  */
 export function redactText(
   text: string,
   spans: PiiSpan[],
   mode: RedactionMode,
   enabledTypes: Record<PiiType, boolean>,
+  ignoredSpanIds?: Set<string>,
 ): RedactionResult {
   const activeSpans = spans.filter((span) => enabledTypes[span.type]);
   const countsByType = createEmptyCounts();
@@ -90,6 +91,7 @@ export function redactText(
   const pseudonymMap: PseudonymEntry[] = [];
 
   let cursor = 0;
+  let redactedCount = 0;
 
   for (const span of activeSpans) {
     if (span.start > cursor) {
@@ -99,6 +101,23 @@ export function redactText(
       });
     }
 
+    const isIgnored = ignoredSpanIds?.has(span.id) ?? false;
+
+    if (isIgnored) {
+      segments.push({
+        text: span.value,
+        isRedacted: false,
+        isIgnored: true,
+        spanId: span.id,
+        type: span.type,
+        originalValue: span.value,
+        validationLabel: span.validationLabel,
+      });
+      cursor = span.end;
+      continue;
+    }
+
+    redactedCount += 1;
     countsByType[span.type] += 1;
     let replacement = '[REDACTED]';
 
@@ -132,6 +151,8 @@ export function redactText(
     segments.push({
       text: replacement,
       isRedacted: true,
+      isIgnored: false,
+      spanId: span.id,
       type: span.type,
       originalValue: span.value,
       validationLabel: span.validationLabel,
@@ -151,7 +172,7 @@ export function redactText(
     sanitizedText: segments.map((seg) => seg.text).join(''),
     segments,
     pseudonymMap,
-    redactedCount: activeSpans.length,
+    redactedCount,
     countsByType,
   };
 }
